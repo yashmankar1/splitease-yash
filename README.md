@@ -1,1 +1,1 @@
-# splitease-yash
+# splitease-yash 🚀
