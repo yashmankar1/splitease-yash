@@ -1,184 +1,64 @@
-.counter {
-  font-size: 16px;
-  padding: 5px 10px;
-  border-radius: 5px;
-  color: var(--accent);
-  background: var(--accent-bg);
-  border: 2px solid transparent;
-  transition: border-color 0.3s;
-  margin-bottom: 24px;
+@import "tailwindcss";
 
-  &:hover {
-    border-color: var(--accent-border);
-  }
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
+@theme {
+  --color-accent: #24adff;
+  --color-line: #2f3336;
+  --color-muted: #a0a8b0;
 }
 
-.hero {
-  position: relative;
-
-  .base,
-  .framework,
-  .vite {
-    inset-inline: 0;
-    margin: 0 auto;
+@layer base {
+  :root { color-scheme: dark; }
+  body {
+    font-family: "DM Sans Variable", sans-serif;
+    font-variant-numeric: tabular-nums;
+    @apply bg-black text-[#e7e9ea] antialiased wrap-anywhere;
   }
-
-  .base {
-    width: 170px;
-    position: relative;
-    z-index: 0;
-  }
-
-  .framework,
-  .vite {
-    position: absolute;
-  }
-
-  .framework {
-    z-index: 1;
-    top: 34px;
-    height: 28px;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(44deg) rotateY(39deg)
-      scale(1.4);
-  }
-
-  .vite {
-    z-index: 0;
-    top: 107px;
-    height: 26px;
-    width: auto;
-    transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
-      scale(0.8);
-  }
+  section { @apply min-w-0 rounded-2xl border border-line bg-[#080a0c] p-5 sm:p-6; }
+  h2 { @apply mb-5 flex items-center gap-2.5 text-[19px] font-bold tracking-tight; }
+  h2 svg { @apply size-[21px] text-accent; }
+  h2 small { @apply ml-auto rounded-full bg-[#202327] px-2.5 py-1 text-xs font-semibold tracking-normal; }
+  p, small { @apply text-sm font-normal text-muted; }
+  label, dt, li span { @apply text-sm font-semibold; }
+  dt { @apply flex items-center gap-2 text-[#b0c6db]; }
+  dt svg { @apply size-4; }
+  dd { @apply mt-1 text-[26px] font-bold leading-tight tracking-tight sm:text-[32px]; }
+  input, select { @apply block h-11 w-full min-w-0 rounded-[10px] border border-[#444b52] bg-black px-3.5 text-base font-normal transition-colors placeholder:text-muted hover:border-accent focus:border-accent sm:text-[15px]; }
+  label > input, select { @apply mt-2; }
+  select:invalid { color: var(--color-muted); }
+  select option { color: #e7e9ea; background: black; }
+  button { @apply shrink-0 transition-colors; }
+  button:enabled { @apply cursor-pointer; }
+  :focus-visible { @apply outline-3 outline-offset-1 outline-accent/50; }
 }
 
-#center {
-  display: flex;
-  flex-direction: column;
-  gap: 25px;
-  place-content: center;
-  place-items: center;
-  flex-grow: 1;
-
-  @media (max-width: 1024px) {
-    padding: 32px 20px 24px;
-    gap: 18px;
-  }
+.wrap { @apply mx-auto max-w-[1120px] px-4 sm:px-7; }
+.banner {
+  background: #101e2d url('/trip.svg') right bottom / auto 100% no-repeat;
+  @apply rounded-2xl p-6 border border-[#223950] text-white sm:px-9 sm:py-8;
 }
+.dashboard { @apply mt-5 grid gap-5 sm:mt-6 sm:gap-6; }
+.primary, .secondary { @apply flex h-11 items-center justify-center gap-1.5 rounded-full px-4 text-[15px] font-semibold; }
+.primary { @apply bg-accent text-black enabled:hover:bg-[#60c4ff] disabled:cursor-not-allowed disabled:bg-[#12466d] disabled:text-[#9bc5e2]; }
+.secondary { @apply bg-[#eff3f4] text-black hover:bg-[#d7dbdc]; }
+.icon { @apply rounded-full p-2 text-muted hover:bg-accent/15 hover:text-accent; }
+.empty { @apply flex flex-col items-center gap-1 py-5 text-center; }
+.empty svg { @apply mb-2 size-12 rounded-full bg-accent/10 p-3 text-accent; }
+.rows { @apply divide-y divide-line; }
+.rows li { @apply flex items-center gap-3 py-3 first:pt-0 last:pb-0; }
+.avatar { @apply grid size-10 shrink-0 place-items-center rounded-full bg-accent/20 text-sky-300; }
+li:nth-child(3n+2) .avatar { @apply bg-violet-400/20 text-violet-300; }
+li:nth-child(3n) .avatar { @apply bg-cyan-400/15 text-cyan-300; }
 
-#next-steps {
-  display: flex;
-  border-top: 1px solid var(--border);
-  text-align: left;
-
-  & > div {
-    flex: 1 1 0;
-    padding: 32px;
-    @media (max-width: 1024px) {
-      padding: 24px 20px;
-    }
-  }
-
-  .icon {
-    margin-bottom: 16px;
-    width: 22px;
-    height: 22px;
-  }
-
-  @media (max-width: 1024px) {
-    flex-direction: column;
-    text-align: center;
-  }
+@media (min-width: 800px) {
+  .dashboard { grid-template-columns: 1.45fr 1fr; grid-template-rows: auto auto 1fr; }
+  .entry { grid-area: 1 / 1 / 3 / 2; align-self: start; }
+  .members { grid-area: 1 / 2; }
+  .history { grid-area: 3 / 1; align-self: start; }
+  .balances { grid-area: 2 / 2 / 4 / 3; align-self: start; }
 }
-
-#docs {
-  border-right: 1px solid var(--border);
-
-  @media (max-width: 1024px) {
-    border-right: none;
-    border-bottom: 1px solid var(--border);
-  }
+@media (max-width: 940px) {
+  .banner { background-size: 62% auto; }
 }
-
-#next-steps ul {
-  list-style: none;
-  padding: 0;
-  display: flex;
-  gap: 8px;
-  margin: 32px 0 0;
-
-  .logo {
-    height: 18px;
-  }
-
-  a {
-    color: var(--text-h);
-    font-size: 16px;
-    border-radius: 6px;
-    background: var(--social-bg);
-    display: flex;
-    padding: 6px 12px;
-    align-items: center;
-    gap: 8px;
-    text-decoration: none;
-    transition: box-shadow 0.3s;
-
-    &:hover {
-      box-shadow: var(--shadow);
-    }
-    .button-icon {
-      height: 18px;
-      width: 18px;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    margin-top: 20px;
-    flex-wrap: wrap;
-    justify-content: center;
-
-    li {
-      flex: 1 1 calc(50% - 8px);
-    }
-
-    a {
-      width: 100%;
-      justify-content: center;
-      box-sizing: border-box;
-    }
-  }
-}
-
-#spacer {
-  height: 88px;
-  border-top: 1px solid var(--border);
-  @media (max-width: 1024px) {
-    height: 48px;
-  }
-}
-
-.ticks {
-  position: relative;
-  width: 100%;
-
-  &::before,
-  &::after {
-    content: '';
-    position: absolute;
-    top: -4.5px;
-    border: 5px solid transparent;
-  }
-
-  &::before {
-    left: 0;
-    border-left-color: var(--border);
-  }
-  &::after {
-    right: 0;
-    border-right-color: var(--border);
-  }
+@media (max-width: 640px) {
+  .banner { background-size: 85% auto; padding-bottom: 23%; }
 }
