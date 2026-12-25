@@ -52,3 +52,35 @@ test('POST /api/summary splits paise in group order and validates expenses', asy
     assert.equal((await post(body)).status, 400)
   }
 })
+
+test('people API validates names, lists people and deletes by ID', async t => {
+  const server = app.listen(0, '127.0.0.1')
+  t.after(() => server.close())
+  await once(server, 'listening')
+  const url = 'http://127.0.0.1:' + server.address().port + '/api/people'
+  const add = name => fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name }),
+  })
+  const remove = id => fetch(url + '/' + id, { method: 'DELETE' })
+
+  for (const name of [undefined, 42, '   ']) {
+    assert.equal((await add(name)).status, 400)
+  }
+  const created = await add(' Aman ')
+  assert.equal(created.status, 201)
+  const person = await created.json()
+  assert.equal(person.name, 'Aman')
+  const duplicate = await add('aman')
+  assert.equal(duplicate.status, 400)
+  assert.match((await duplicate.json()).error, /already exists/)
+
+  const list = await fetch(url)
+  assert.equal(list.status, 200)
+  assert.deepEqual(await list.json(), [person])
+  assert.equal((await remove('bad-id')).status, 400)
+  assert.equal((await remove(person._id)).status, 200)
+  assert.equal((await remove(person._id)).status, 404)
+  assert.deepEqual(await (await fetch(url)).json(), [])
+})

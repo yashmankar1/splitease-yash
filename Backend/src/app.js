@@ -1,5 +1,6 @@
 import express from 'express'
 import { summaryRouter } from './routes/summary.js'
+import { peopleRouter } from './routes/people.js'
 import { notFound, handleError } from './middleware/errors.js'
 
 const app = express()
@@ -11,6 +12,7 @@ app.get('/api/health', (req, res) => {
 })
 
 app.use('/api/summary', summaryRouter)
+app.use('/api/people', peopleRouter)
 app.use(notFound)
 app.use(handleError)
 
