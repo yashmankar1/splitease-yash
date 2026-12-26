@@ -6,7 +6,6 @@ export function summarize(people, expenses) {
     total += amount
   }
 
-  // Assign leftover paise in group order, matching the frontend.
   const share = total / people.length
   const remainder = total % people.length
   const balances = people.map((person, index) => {

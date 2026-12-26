@@ -62,3 +62,19 @@ li:nth-child(3n) .avatar { @apply bg-cyan-400/15 text-cyan-300; }
 @media (max-width: 640px) {
   .banner { background-size: 85% auto; padding-bottom: 23%; }
 }
+
+.placeholder {
+  background: linear-gradient(105deg, #17212b 35%, #25394b 50%, #17212b 65%);
+  background-size: 300% 100%;
+}
+.placeholder:not(.rounded-full) { border-radius: 10px; }
+.banner .placeholder { opacity: .75; background-color: #223950; }
+@media (prefers-reduced-motion: no-preference) {
+  .placeholder { animation: shimmer 1.9s ease-in-out infinite; }
+}
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0 0; }
+}
+.dashboard:disabled button { cursor: wait; }
+.dashboard:disabled .primary { background: #247baa; color: white; }

@@ -1,3 +1,4 @@
+import { expensesRouter } from './routes/expenses.js'
 import express from 'express'
 import { summaryRouter } from './routes/summary.js'
 import { peopleRouter } from './routes/people.js'
@@ -13,6 +14,7 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api/summary', summaryRouter)
 app.use('/api/people', peopleRouter)
+app.use('/api/expenses', expensesRouter)
 app.use(notFound)
 app.use(handleError)
 

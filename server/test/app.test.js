@@ -1,3 +1,6 @@
+import mongoose from 'mongoose'
+import { Expense } from '../src/models/Expense.js'
+import { Person } from '../src/models/Person.js'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import test from 'node:test'
@@ -58,6 +61,19 @@ test('people API validates names, lists people and deletes by ID', async t => {
   t.after(() => server.close())
   await once(server, 'listening')
   const url = 'http://127.0.0.1:' + server.address().port + '/api/people'
+  t.mock.method(mongoose.connection, 'transaction', callback => callback({}))
+  const cascade = t.mock.method(Expense, 'deleteMany', async filter => assert.deepEqual(filter, { paidBy: 'Aman' }))
+  const aman = new Person({ name: 'Aman' })
+  t.mock.method(Person, 'create', async ({ name }) => {
+    if (name === 'aman') throw Object.assign(new Error('Duplicate'), { code: 11000 })
+    assert.equal(name, 'Aman')
+    return aman
+  })
+  t.mock.method(Person, 'find', async () => []).mock.mockImplementationOnce(async () => [aman])
+  t.mock.method(Person, 'findByIdAndDelete', async () => null).mock.mockImplementationOnce(async id => {
+    assert.equal(id, aman.id)
+    return aman
+  })
   const add = name => fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -82,5 +98,32 @@ test('people API validates names, lists people and deletes by ID', async t => {
   assert.equal((await remove('bad-id')).status, 400)
   assert.equal((await remove(person._id)).status, 200)
   assert.equal((await remove(person._id)).status, 404)
+  assert.equal(cascade.mock.callCount(), 1)
   assert.deepEqual(await (await fetch(url)).json(), [])
+})
+
+test('expense validation and missing IDs', async t => {
+  t.mock.method(mongoose.connection, 'transaction', callback => callback({}))
+  t.mock.method(Person, 'findOneAndUpdate', async () => null)
+  t.mock.method(Expense, 'findById', () => ({ session: async () => null }))
+  const server = app.listen(0, '127.0.0.1')
+  t.after(() => server.close())
+  await once(server, 'listening')
+  const url = 'http://127.0.0.1:' + server.address().port + '/api/expenses'
+  const request = (body, path = '') => fetch(url + path, {
+    method: path ? 'PUT' : 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  const valid = { description: 'Dinner', amount: 900, paidBy: 'Aman' }
+  for (const changes of [
+    { description: undefined }, { description: ' ' }, { amount: -1 },
+    { amount: 0 }, { amount: '900' }, { date: 'invalid' }, { paidBy: '' }, {},
+  ]) {
+    const response = await request({ ...valid, ...changes })
+    assert.equal(response.status, 400)
+    assert.ok((await response.json()).error)
+  }
+  assert.equal((await request(valid, '/bad')).status, 400)
+  assert.equal((await request(valid, '/' + new mongoose.Types.ObjectId())).status, 404)
 })

@@ -1,4 +1,3 @@
-// Keep amounts in paise. Assign leftover paise in group order.
 export function summarize(people, expenses) {
   const total = expenses.reduce((sum, expense) => sum + expense.amount, 0)
   const share = people.length ? total / people.length : 0

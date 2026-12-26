@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 
 const personSchema = new mongoose.Schema({
+  expenseRevision: { type: Number, select: false },
   name: { type: String, required: true, trim: true },
 }, { versionKey: false })
 
